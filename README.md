@@ -1,5 +1,7 @@
 # arm6-stack
 
+[![CI](https://github.com/zijueyi1/arm6-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/zijueyi1/arm6-stack/actions/workflows/ci.yml)
+
 Two generations of host-side control stack for a 6-axis arm plus gripper,
 driven twice: a USB2CAN bridge (gen-1, 11-bit custom frame ids and hand-written
 bit-field addressing) and a ROS 2 `ros2_control` stack (gen-2, 29-bit multiplex

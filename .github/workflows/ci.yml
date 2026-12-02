@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install g++
+        run: sudo apt-get update && sudo apt-get install -y g++
+      - name: Validate package manifests and Python syntax
+        run: |
+          python3 -c '
+          import glob, py_compile, xml.etree.ElementTree as ET
+          for px in sorted(glob.glob("stack/*/package.xml")):
+              ET.parse(px)
+          for py in sorted(glob.glob("**/*.py", recursive=True)):
+              py_compile.compile(py, doraise=True)
+          '
+      - name: Run host behavioral tests
+        run: sh tests/host/run.sh

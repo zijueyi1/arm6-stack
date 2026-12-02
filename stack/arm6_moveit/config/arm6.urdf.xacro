@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: MIT -->
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="arm6">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+
+    <!-- Import arm6 urdf file -->
+    <xacro:include filename="$(find arm6_desc)/urdf/arm6.xacro" />
+
+    <!-- Import control_xacro -->
+    <xacro:include filename="arm6.ros2_control.xacro" />
+
+
+    <xacro:arm6_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
+
+</robot>

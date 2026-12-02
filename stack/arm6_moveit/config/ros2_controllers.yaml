@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+
+# This config file is used by ros2_control
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz  <- aligned with the Moteus CAN loop (~116 Hz measured; fixed at 100 Hz to avoid dropped frames)
+
+    arm6_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    arm6_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+arm6_controller:
+  ros__parameters:
+    joints:
+      - Joint1
+      - Joint2
+      - Joint3
+      - Joint4
+      - Joint5
+      - Joint6
+    command_interfaces:
+      - position
+    # MoveIt/JTC only commands position; velocity stays in state_interfaces for observation and trajectory feedback.
+    state_interfaces:
+      - position
+      - velocity
+    # Align state publish rate with the 100 Hz control rate
+    state_publish_rate: 100.0  # Hz  (matches controller_manager.update_rate)
+
+arm6_velocity_controller:
+  ros__parameters:
+    joints:
+      - Joint1
+      - Joint2
+      - Joint3
+      - Joint4
+      - Joint5
+      - Joint6

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm6_hw</name>
+  <version>0.1.0</version>
+  <description>ros2_control SystemInterface for Moteus joint controllers over SocketCAN / CAN-FD.</description>
+  <maintainer email="evan.xuyi1@gmail.com">Evan Yi</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>sensor_msgs</depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="arm6">
+    <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+    <xacro:arg name="control_mode" default="passthrough" />
+    <xacro:arg name="transport" default="fdcanusb" />
+    <xacro:arg name="can_interface" default="can0" />
+    <xacro:arg name="fdcanusb_path" default="/dev/fdcanusb" />
+    <xacro:arg name="read_timeout_ms" default="50.0" />
+    <xacro:arg name="poll_grace_ms" default="2.0" />
+    <xacro:arg name="final_wait_ms" default="0.05" />
+    <xacro:arg name="startup_query_attempts" default="5" />
+    <xacro:arg name="startup_query_sleep_ms" default="20.0" />
+    <xacro:arg name="query_feedback_on_write" default="true" />
+    <xacro:arg name="stale_after_s" default="0.2" />
+    <xacro:arg name="kp_des" default="2600.0" />
+    <xacro:arg name="kd_des" default="30.0" />
+    <xacro:arg name="max_torque" default="15.0" />
+    <xacro:arg name="grav_k2" default="1.35" />
+    <xacro:arg name="grav_k3" default="0.30" />
+
+    <xacro:include filename="$(find arm6_desc)/urdf/arm6.xacro" />
+    <xacro:include filename="arm6.real.ros2_control.xacro" />
+
+    <xacro:arm6_real_ros2_control
+        name="MoteusJointSystem"
+        initial_positions_file="$(arg initial_positions_file)"
+        transport="$(arg transport)"
+        can_interface="$(arg can_interface)"
+        fdcanusb_path="$(arg fdcanusb_path)"
+        control_mode="$(arg control_mode)"
+        read_timeout_ms="$(arg read_timeout_ms)"
+        poll_grace_ms="$(arg poll_grace_ms)"
+        final_wait_ms="$(arg final_wait_ms)"
+        startup_query_attempts="$(arg startup_query_attempts)"
+        startup_query_sleep_ms="$(arg startup_query_sleep_ms)"
+        query_feedback_on_write="$(arg query_feedback_on_write)"
+        stale_after_s="$(arg stale_after_s)"
+        kp_des="$(arg kp_des)"
+        kd_des="$(arg kd_des)"
+        max_torque="$(arg max_torque)"
+        grav_k2="$(arg grav_k2)"
+        grav_k3="$(arg grav_k3)"/>
+</robot>

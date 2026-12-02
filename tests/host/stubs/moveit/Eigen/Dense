@@ -1,0 +1,309 @@
+// SPDX-License-Identifier: MIT
+// Minimal Eigen/Dense subset for host unit tests of tcp_kinematics.
+
+#ifndef TESTS_HOST_STUBS_MOVEIT_EIGEN_DENSE_
+#define TESTS_HOST_STUBS_MOVEIT_EIGEN_DENSE_
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <vector>
+
+namespace Eigen
+{
+
+class Vector3d
+{
+public:
+  Vector3d() : data_{0.0, 0.0, 0.0} {}
+  Vector3d(double x, double y, double z) : data_{x, y, z} {}
+
+  double x() const { return data_[0]; }
+  double y() const { return data_[1]; }
+  double z() const { return data_[2]; }
+
+  double operator()(int idx) const { return data_[static_cast<std::size_t>(idx)]; }
+  double & operator()(int idx) { return data_[static_cast<std::size_t>(idx)]; }
+
+  double norm() const
+  {
+    return std::sqrt(data_[0] * data_[0] + data_[1] * data_[1] + data_[2] * data_[2]);
+  }
+
+  Vector3d operator+(const Vector3d & o) const
+  {
+    return Vector3d(data_[0] + o.data_[0], data_[1] + o.data_[1], data_[2] + o.data_[2]);
+  }
+
+  Vector3d operator-(const Vector3d & o) const
+  {
+    return Vector3d(data_[0] - o.data_[0], data_[1] - o.data_[1], data_[2] - o.data_[2]);
+  }
+
+  Vector3d operator*(double s) const
+  {
+    return Vector3d(data_[0] * s, data_[1] * s, data_[2] * s);
+  }
+
+  Vector3d operator/(double s) const
+  {
+    return Vector3d(data_[0] / s, data_[1] / s, data_[2] / s);
+  }
+
+private:
+  std::array<double, 3> data_;
+};
+
+class VectorXd
+{
+public:
+  explicit VectorXd(int n = 0) : data_(static_cast<std::size_t>(n), 0.0) {}
+
+  int size() const { return static_cast<int>(data_.size()); }
+  double operator()(int i) const { return data_[static_cast<std::size_t>(i)]; }
+  double & operator()(int i) { return data_[static_cast<std::size_t>(i)]; }
+
+  double norm() const
+  {
+    double sum = 0.0;
+    for (double v : data_) {
+      sum += v * v;
+    }
+    return std::sqrt(sum);
+  }
+
+  VectorXd & operator*=(double s)
+  {
+    for (double & v : data_) {
+      v *= s;
+    }
+    return *this;
+  }
+
+private:
+  std::vector<double> data_;
+};
+
+class Matrix3d
+{
+public:
+  Matrix3d()
+  {
+    for (auto & r : data_) {
+      r.fill(0.0);
+    }
+  }
+
+  static Matrix3d Identity()
+  {
+    Matrix3d m;
+    m(0, 0) = 1.0;
+    m(1, 1) = 1.0;
+    m(2, 2) = 1.0;
+    return m;
+  }
+
+  double operator()(int r, int c) const
+  {
+    return data_[static_cast<std::size_t>(r)][static_cast<std::size_t>(c)];
+  }
+  double & operator()(int r, int c)
+  {
+    return data_[static_cast<std::size_t>(r)][static_cast<std::size_t>(c)];
+  }
+
+  Matrix3d operator+(const Matrix3d & o) const
+  {
+    Matrix3d out;
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        out(r, c) = (*this)(r, c) + o(r, c);
+      }
+    }
+    return out;
+  }
+
+  Matrix3d operator*(double s) const
+  {
+    Matrix3d out;
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        out(r, c) = (*this)(r, c) * s;
+      }
+    }
+    return out;
+  }
+
+  Vector3d operator*(const Vector3d & v) const
+  {
+    return Vector3d(
+      (*this)(0, 0) * v.x() + (*this)(0, 1) * v.y() + (*this)(0, 2) * v.z(),
+      (*this)(1, 0) * v.x() + (*this)(1, 1) * v.y() + (*this)(1, 2) * v.z(),
+      (*this)(2, 0) * v.x() + (*this)(2, 1) * v.y() + (*this)(2, 2) * v.z());
+  }
+
+  class LdltSolver;
+  LdltSolver ldlt() const;
+
+private:
+  std::array<std::array<double, 3>, 3> data_;
+};
+
+class Matrix3d::LdltSolver
+{
+public:
+  explicit LdltSolver(const Matrix3d & m) : a_(m) {}
+
+  Vector3d solve(const Vector3d & rhs) const
+  {
+    double aug[3][4] = {
+      {a_(0, 0), a_(0, 1), a_(0, 2), rhs.x()},
+      {a_(1, 0), a_(1, 1), a_(1, 2), rhs.y()},
+      {a_(2, 0), a_(2, 1), a_(2, 2), rhs.z()}
+    };
+    for (int col = 0; col < 3; ++col) {
+      int piv = col;
+      for (int r = col + 1; r < 3; ++r) {
+        if (std::fabs(aug[r][col]) > std::fabs(aug[piv][col])) {
+          piv = r;
+        }
+      }
+      if (piv != col) {
+        for (int k = col; k < 4; ++k) {
+          std::swap(aug[col][k], aug[piv][k]);
+        }
+      }
+      const double diag = aug[col][col];
+      if (std::fabs(diag) < 1e-18) {
+        return Vector3d(0.0, 0.0, 0.0);
+      }
+      for (int k = col; k < 4; ++k) {
+        aug[col][k] /= diag;
+      }
+      for (int r = 0; r < 3; ++r) {
+        if (r == col) {
+          continue;
+        }
+        const double f = aug[r][col];
+        for (int k = col; k < 4; ++k) {
+          aug[r][k] -= f * aug[col][k];
+        }
+      }
+    }
+    return Vector3d(aug[0][3], aug[1][3], aug[2][3]);
+  }
+
+private:
+  Matrix3d a_;
+};
+
+inline Matrix3d::LdltSolver Matrix3d::ldlt() const
+{
+  return LdltSolver(*this);
+}
+
+inline Matrix3d operator*(double s, const Matrix3d & m)
+{
+  return m * s;
+}
+
+class MatrixXd
+{
+public:
+  MatrixXd(int rows, int cols)
+  : rows_(rows), cols_(cols), data_(static_cast<std::size_t>(rows * cols), 0.0)
+  {}
+
+  int rows() const { return rows_; }
+  int cols() const { return cols_; }
+
+  double operator()(int r, int c) const
+  {
+    return data_[static_cast<std::size_t>(r * cols_ + c)];
+  }
+  double & operator()(int r, int c)
+  {
+    return data_[static_cast<std::size_t>(r * cols_ + c)];
+  }
+
+  class ColProxy
+  {
+  public:
+    ColProxy(MatrixXd & m, int c) : m_(m), c_(c) {}
+    ColProxy & operator=(const Vector3d & v)
+    {
+      m_(0, c_) = v.x();
+      m_(1, c_) = v.y();
+      m_(2, c_) = v.z();
+      return *this;
+    }
+
+  private:
+    MatrixXd & m_;
+    int c_;
+  };
+
+  ColProxy col(int c) { return ColProxy(*this, c); }
+
+  MatrixXd transpose() const
+  {
+    MatrixXd t(cols_, rows_);
+    for (int r = 0; r < rows_; ++r) {
+      for (int c = 0; c < cols_; ++c) {
+        t(c, r) = (*this)(r, c);
+      }
+    }
+    return t;
+  }
+
+  Matrix3d operator*(const MatrixXd & rhs) const
+  {
+    Matrix3d out;
+    for (int r = 0; r < 3; ++r) {
+      for (int c = 0; c < 3; ++c) {
+        double sum = 0.0;
+        for (int k = 0; k < cols_; ++k) {
+          sum += (*this)(r, k) * rhs(k, c);
+        }
+        out(r, c) = sum;
+      }
+    }
+    return out;
+  }
+
+  VectorXd operator*(const Vector3d & v) const
+  {
+    VectorXd out(rows_);
+    for (int r = 0; r < rows_; ++r) {
+      out(r) = (*this)(r, 0) * v.x() + (*this)(r, 1) * v.y() + (*this)(r, 2) * v.z();
+    }
+    return out;
+  }
+
+private:
+  int rows_;
+  int cols_;
+  std::vector<double> data_;
+};
+
+class Isometry3d
+{
+public:
+  Isometry3d() = default;
+  explicit Isometry3d(const Vector3d & t) : translation_(t) {}
+  Isometry3d(const Vector3d & t, const Matrix3d & r) : translation_(t), rotation_(r) {}
+
+  const Vector3d & translation() const { return translation_; }
+  const Matrix3d & rotation() const { return rotation_; }
+  Vector3d & translation() { return translation_; }
+  Matrix3d & rotation() { return rotation_; }
+
+private:
+  Vector3d translation_;
+  Matrix3d rotation_{Matrix3d::Identity()};
+};
+
+}  // namespace Eigen
+
+#endif  // TESTS_HOST_STUBS_MOVEIT_EIGEN_DENSE_

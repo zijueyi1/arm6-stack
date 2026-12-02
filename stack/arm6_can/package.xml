@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: MIT -->
+<package format="3">
+  <name>arm6_can</name>
+  <version>0.1.0</version>
+  <description>A dummy USB to CAN interface node for ROS2</description>
+  <maintainer email="evan.xuyi1@gmail.com">Evan Yi</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <depend>rclpy</depend>
+  <depend>control_msgs</depend>
+  <depend>arm6_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <depend>launch</depend>
+  <depend>launch_ros</depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>arm6_hw</exec_depend>
+  <exec_depend>arm6_moveit</exec_depend>
+  <exec_depend>moveit_configs_utils</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

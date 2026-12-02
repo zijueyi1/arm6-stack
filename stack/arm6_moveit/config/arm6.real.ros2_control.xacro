@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="arm6_real_ros2_control"
+                 params="name initial_positions_file transport can_interface fdcanusb_path control_mode read_timeout_ms poll_grace_ms final_wait_ms startup_query_attempts startup_query_sleep_ms query_feedback_on_write stale_after_s kp_des kd_des max_torque grav_k2 grav_k3">
+        <xacro:property name="initial_positions" value="${xacro.load_yaml(initial_positions_file)['initial_positions']}"/>
+
+        <ros2_control name="${name}" type="system">
+            <hardware>
+                <plugin>arm6_hw/MoteusJointSystem</plugin>
+                <param name="transport">${transport}</param>
+                <param name="can_interface">${can_interface}</param>
+                <param name="fdcanusb_path">${fdcanusb_path}</param>
+                <param name="can_disable_brs">false</param>
+                <param name="socketcan_ignore_errors">false</param>
+                <param name="allow_start_without_feedback">false</param>
+                <param name="max_lost_polls">5</param>
+                <param name="read_timeout_ms">${read_timeout_ms}</param>
+                <param name="poll_grace_ms">${poll_grace_ms}</param>
+                <param name="final_wait_ms">${final_wait_ms}</param>
+                <param name="startup_query_attempts">${startup_query_attempts}</param>
+                <param name="startup_query_sleep_ms">${startup_query_sleep_ms}</param>
+                <param name="query_feedback_on_write">${query_feedback_on_write}</param>
+                <param name="stale_after_s">${stale_after_s}</param>
+                <param name="kp_des">${kp_des}</param>
+                <param name="kd_des">${kd_des}</param>
+                <param name="kp_nominal">900.0</param>
+                <param name="kd_nominal">9.0</param>
+                <param name="max_torque">${max_torque}</param>
+                <param name="grav_k2">${grav_k2}</param>
+                <param name="grav_k3">${grav_k3}</param>
+                <param name="use_traj_limits">${control_mode == 'trap_traj'}</param>
+                <param name="velocity_limit_turns_s">0.4</param>
+                <param name="accel_limit_turns_s2">0.4</param>
+                <param name="guard_timeout_s">0.1</param>
+            </hardware>
+
+            <joint name="Joint1">
+                <param name="motor_id">1</param>
+                <param name="direction">-1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint1']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint2">
+                <param name="motor_id">2</param>
+                <param name="direction">1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint2']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint3">
+                <param name="motor_id">3</param>
+                <param name="direction">1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint3']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint4">
+                <param name="motor_id">4</param>
+                <param name="direction">1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint4']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint5">
+                <param name="motor_id">5</param>
+                <param name="direction">1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint5']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint6">
+                <param name="motor_id">6</param>
+                <param name="direction">1.0</param>
+                <command_interface name="position"/>
+                <command_interface name="velocity"/>
+                <state_interface name="position">
+                    <param name="initial_value">${initial_positions['Joint6']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+        </ros2_control>
+    </xacro:macro>
+</robot>

@@ -1,0 +1,30 @@
+# colcon output trees. They belong to the workspace copy under $HOME (Colima
+# cannot see /Volumes), never to the checkout.
+build/
+install/
+log/
+.build_log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# C++ / CMake
+*.o
+*.a
+*.so
+*.d
+compile_commands.json
+.cache/
+.clangd/
+
+# Editor and OS droppings
+.DS_Store
+._*
+*.swp
+.vscode/
+.idea/

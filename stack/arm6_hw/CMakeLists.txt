@@ -1,0 +1,74 @@
+cmake_minimum_required(VERSION 3.8)
+project(arm6_hw)
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+find_package(hardware_interface REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(sensor_msgs REQUIRED)
+
+add_library(${PROJECT_NAME} SHARED
+  src/transport/canfd_transport.cpp
+  src/param_util.cpp
+  src/lifecycle/lifecycle.cpp
+  src/startup/startup.cpp
+  src/feedback/feedback.cpp
+  src/command/command.cpp
+  src/gripper/gripper.cpp
+)
+
+# The Moteus C++ driver is third-party (Apache-2.0, mjbots). It is vendored at
+# the repository root so the include is reproducible; override the cache path if
+# you build against your own checkout of mjbots/moteus.
+set(MOTEUS_INCLUDE_DIR
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/moteus/include/mjbots/moteus"
+  CACHE PATH "Directory that contains moteus.h")
+
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_17)
+target_include_directories(${PROJECT_NAME}
+  PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${MOTEUS_INCLUDE_DIR}
+)
+
+ament_target_dependencies(${PROJECT_NAME}
+  hardware_interface
+  pluginlib
+  rclcpp
+  rclcpp_lifecycle
+  sensor_msgs
+)
+
+pluginlib_export_plugin_description_file(hardware_interface arm6_hw_plugins.xml)
+
+install(TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+install(FILES arm6_hw_plugins.xml
+  DESTINATION share/${PROJECT_NAME}
+)
+
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
+ament_export_dependencies(
+  hardware_interface
+  pluginlib
+  rclcpp
+  rclcpp_lifecycle
+  sensor_msgs
+)
+
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+endif()
+
+ament_package()

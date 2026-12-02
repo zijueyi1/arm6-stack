@@ -1,0 +1,10 @@
+<library path="arm6_hw">
+  <class
+    name="arm6_hw/MoteusJointSystem"
+    type="arm6_hw::MoteusJointSystem"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control SystemInterface that closes the loop directly through Moteus over SocketCAN.
+    </description>
+  </class>
+</library>

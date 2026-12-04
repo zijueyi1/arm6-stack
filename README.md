@@ -66,7 +66,7 @@ Documentation, in the order a reader needs it:
 There is no native ROS 2 on macOS, so C++ builds run inside a Linux container.
 Two things bite on macOS + Colima and both are handled below.
 
-**1. `/Volumes/...` is not visible inside the container.** Colima mounts `$HOME`
+**1. `<external-volume>/...` is not visible inside the container.** Colima mounts `$HOME`
 by default; a bind mount of a path under `/Volumes` silently appears as an empty
 directory. Copy the checkout under `$HOME` first:
 

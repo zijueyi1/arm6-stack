@@ -14,14 +14,14 @@ ROS 2 package build cannot.
 ## 2. The `/Volumes` mount trap
 
 Colima mounts `$HOME` into the VM by default. Any bind mount of a path outside
-`$HOME` — such as a checkout under `/Volumes/...` — is created and then appears
+`$HOME` — such as a checkout under `<external-volume>/...` — is created and then appears
 **empty** inside the container. It is not an error: `docker run` exits 0, the
 directory exists, it just has no files.
 
 Measured:
 
 ```sh
-$ docker run --rm -v "/Volumes/.../arm6-stack/stack:/ws/src:ro" \
+$ docker run --rm -v "<external-volume>/.../arm6-stack/stack:/ws/src:ro" \
     ros:humble-ros-base ls /ws/src
                                     # <- no output, no error
 $ docker run --rm -v "$HOME/ros_mount_probe:/ws:ro" ros:humble-ros-base ls /ws
